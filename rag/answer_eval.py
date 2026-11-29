@@ -26,3 +26,29 @@ def validate_citations(answer, retrieved_records):
         "valid_citations": valid_citations,
         "invalid_citations": invalid_citations
     }
+
+
+def evaluate_citation_coverage(answer, expected_citations):
+    actual = set(extract_citations(answer))
+    expected = set(expected_citations)
+
+    matched = expected.intersection(actual)
+    missing = expected.difference(actual)
+
+    if not expected:
+        coverage = None
+    else:
+        coverage = len(matched) / len(expected)
+
+    return {
+        "matched_citations": sorted(matched),
+        "missing_citations": sorted(missing),
+        "citation_coverage": coverage
+    }
+
+
+def detect_abstention(answer):
+    normalized = answer.strip().lower()
+    normalized = normalized.replace("’", "'")
+
+    return normalized.startswith("i don't know.")
