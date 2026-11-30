@@ -1,5 +1,7 @@
 from rag.answer_eval import extract_citations
 from rag.answer_eval import extract_citations, validate_citations
+from rag.answer_eval import evaluate_citation_coverage
+from rag.answer_eval import detect_abstention
 
 
 def test_extract_citations_multiple():
@@ -82,3 +84,92 @@ def test_validate_citations_without_evidence():
 
     assert result["valid_citations"] == []
     assert result["invalid_citations"] == ["[refund_policy.txt:0]"]
+
+
+def test_evaluate_citation_coverage_partial():
+    answer = (
+        "Refunds within 30 days [refund_policy.txt:0]. "
+        "[refund_policy.txt:0]"
+    )
+
+    expected_citations = [
+        "[refund_policy.txt:0]",
+        "[refund_policy.txt:1]"
+    ]
+
+    result = evaluate_citation_coverage(
+        answer, expected_citations
+    )
+
+    assert result["matched_citations"] == ["[refund_policy.txt:0]"]
+
+    assert result["missing_citations"] == ["[refund_policy.txt:1]"]
+
+    assert result["citation_coverage"] == 0.5
+
+
+def test_evaluate_citation_coverage_full():
+    answer = (
+        "Refunds within 30 days [refund_policy.txt:0]. "
+        "A receipt is required [refund_policy.txt:1]."
+    )
+
+    expected_citations = [
+        "[refund_policy.txt:0]",
+        "[refund_policy.txt:1]"
+    ]
+
+    result = evaluate_citation_coverage(
+        answer, expected_citations
+    )
+
+    assert result["matched_citations"] == expected_citations
+    assert result["missing_citations"] == []
+    assert result["citation_coverage"] == 1.0
+
+
+def test_evaluate_citation_coverage_zero():
+    answer = "Refunds within 30 days."
+
+    expected_citations = [
+        "[refund_policy.txt:0]"
+        ]
+
+    result = evaluate_citation_coverage(
+        answer, expected_citations
+    )
+
+    assert result["matched_citations"] == []
+    assert result["missing_citations"] == ["[refund_policy.txt:0]"]
+    assert result["citation_coverage"] == 0.0
+
+
+def test_evaluate_citation_coverage_no_expectations():
+    answer = "I don't know."
+
+    expected_citations = []
+    result = evaluate_citation_coverage(
+        answer, expected_citations
+        )
+
+    assert result["matched_citations"] == []
+    assert result["missing_citations"] == []
+    assert result["citation_coverage"] is None
+
+
+def test_detect_abstention_true():
+    answer = "I don't know. There is insufficient evidence."
+
+    assert detect_abstention(answer) is True
+
+
+def test_detect_abstention_normalized():
+    answer = "  I DON’T KNOW.  "
+
+    assert detect_abstention(answer) is True
+
+
+def test_detect_abstention_false():
+    answer = "Refunds within 30 days."
+
+    assert detect_abstention(answer) is False
