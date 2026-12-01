@@ -2,6 +2,7 @@ from rag.answer_eval import extract_citations
 from rag.answer_eval import extract_citations, validate_citations
 from rag.answer_eval import evaluate_citation_coverage
 from rag.answer_eval import detect_abstention
+from rag.answer_eval import evaluate_abstention
 
 
 def test_extract_citations_multiple():
@@ -173,3 +174,43 @@ def test_detect_abstention_false():
     answer = "Refunds within 30 days."
 
     assert detect_abstention(answer) is False
+
+
+def test_evaluate_abstention_correct():
+    answer = "I don't know."
+
+    result = evaluate_abstention(answer, True)
+
+    assert result["expected_abstention"] is True
+    assert result["actual_abstention"] is True
+    assert result["abstention_correct"] is True
+
+
+def test_evaluate_abstention_failed_to_abstain():
+    answer = "Refunds within 30 days."
+
+    result = evaluate_abstention(answer, True)
+
+    assert result["expected_abstention"] is True
+    assert result["actual_abstention"] is False
+    assert result["abstention_correct"] is False
+
+
+def test_evaluate_abstention_unnecessary():
+    answer = "I don't know."
+
+    result = evaluate_abstention(answer, False)
+
+    assert result["expected_abstention"] is False
+    assert result["actual_abstention"] is True
+    assert result["abstention_correct"] is False
+
+
+def test_evaluate_abstention_correct_non_abstention():
+    answer = "Refunds within 30 days."
+
+    result = evaluate_abstention(answer, False)
+
+    assert result["expected_abstention"] is False
+    assert result["actual_abstention"] is False
+    assert result["abstention_correct"] is True

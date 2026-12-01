@@ -52,3 +52,15 @@ def detect_abstention(answer):
     normalized = normalized.replace("’", "'")
 
     return normalized.startswith("i don't know.")
+
+
+def evaluate_abstention(answer, expected_abstention):
+    actual_abstention = detect_abstention(answer)
+
+    return {
+        "expected_abstention": expected_abstention,
+        "actual_abstention": actual_abstention,
+        "abstention_correct": (
+            actual_abstention == expected_abstention
+        )
+    }
