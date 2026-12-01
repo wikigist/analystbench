@@ -64,3 +64,27 @@ def evaluate_abstention(answer, expected_abstention):
             actual_abstention == expected_abstention
         )
     }
+
+
+def evaluate_claim_coverage(answer, expected_claims):
+    normalized_answer = answer.lower()
+
+    matched_claims = []
+    missing_claims = []
+
+    for claim in expected_claims:
+        if claim.lower() in normalized_answer:
+            matched_claims.append(claim)
+        else:
+            missing_claims.append(claim)
+
+    if not expected_claims:
+        coverage = None
+    else:
+        coverage = len(matched_claims) / len(expected_claims)
+
+    return {
+        "matched_claims": matched_claims,
+        "missing_claims": missing_claims,
+        "claim_coverage": coverage
+    }
