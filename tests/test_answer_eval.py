@@ -3,6 +3,7 @@ from rag.answer_eval import extract_citations, validate_citations
 from rag.answer_eval import evaluate_citation_coverage
 from rag.answer_eval import detect_abstention
 from rag.answer_eval import evaluate_abstention
+from rag.answer_eval import evaluate_claim_coverage
 
 
 def test_extract_citations_multiple():
@@ -214,3 +215,62 @@ def test_evaluate_abstention_correct_non_abstention():
     assert result["expected_abstention"] is False
     assert result["actual_abstention"] is False
     assert result["abstention_correct"] is True
+
+
+def test_evaluate_claim_coverage_partial():
+    answer = "Refunds are available within 30 days."
+
+    expected_claims = [
+        "30 days",
+        "receipt"
+    ]
+
+    result = evaluate_claim_coverage(
+        answer, expected_claims
+    )
+
+    assert result["matched_claims"] == ["30 days"]
+    assert result["missing_claims"] == ["receipt"]
+    assert result["claim_coverage"] == 0.5
+
+
+def test_evaluate_claim_coverage_full():
+    answer = "Refunds within 30 days. A RECEIPT is required."
+
+    expected_claims = ["30 days", "receipt"]
+
+    result = evaluate_claim_coverage(
+        answer, expected_claims
+    )
+
+    assert result["matched_claims"] == ["30 days", "receipt"]
+    assert result["missing_claims"] == []
+    assert result["claim_coverage"] == 1.0
+
+
+def test_evaluate_claim_coverage_zero():
+    answer = "Please contact customer service."
+
+    expected_claims = ["30 days", "receipt"]
+
+    result = evaluate_claim_coverage(
+        answer, expected_claims
+        )
+
+    assert result["matched_claims"] == []
+    assert result["missing_claims"] == ["30 days", "receipt"]
+    assert result["claim_coverage"] == 0.0
+
+
+def test_evaluate_claim_coverage_no_expectations():
+    answer = "I don't know."
+
+    expected_claims = []
+
+    result = evaluate_claim_coverage(
+        answer, expected_claims
+        )
+
+    assert result["matched_claims"] == []
+    assert result["missing_claims"] == []
+    assert result["claim_coverage"] is None
