@@ -88,3 +88,26 @@ def evaluate_claim_coverage(answer, expected_claims):
         "missing_claims": missing_claims,
         "claim_coverage": coverage
     }
+
+
+def evaluate_answer(
+    answer,
+    retrieved_records,
+    expected_citations,
+    expected_claims,
+    expected_abstention
+):
+    return {
+        "citation_validation": validate_citations(
+            answer, retrieved_records
+        ),
+        "citation_coverage": evaluate_citation_coverage(
+            answer, expected_citations
+        ),
+        "claim_coverage": evaluate_claim_coverage(
+            answer, expected_claims
+        ),
+        "abstention": evaluate_abstention(
+            answer, expected_abstention
+        )
+    }
