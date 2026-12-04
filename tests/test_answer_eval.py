@@ -4,6 +4,7 @@ from rag.answer_eval import evaluate_citation_coverage
 from rag.answer_eval import detect_abstention
 from rag.answer_eval import evaluate_abstention
 from rag.answer_eval import evaluate_claim_coverage
+from rag.answer_eval import evaluate_answer
 
 
 def test_extract_citations_multiple():
@@ -274,3 +275,143 @@ def test_evaluate_claim_coverage_no_expectations():
     assert result["matched_claims"] == []
     assert result["missing_claims"] == []
     assert result["claim_coverage"] is None
+
+
+def test_evaluate_answer_complete():
+    answer = "Refunds within 30 days [refund_policy.txt:0]."
+
+    retrieved_records = [
+        {
+            "source": "refund_policy.txt",
+            "chunk_id": 0,
+            "text": "Refunds within 30 days."
+        }
+    ]
+
+    expected_citations = ["[refund_policy.txt:0]"]
+    expected_claims = ["30 days"]
+    expected_abstention = False
+
+    result = evaluate_answer(
+        answer,
+        retrieved_records,
+        expected_citations,
+        expected_claims,
+        expected_abstention
+    )
+
+    assert result["citation_validation"]["invalid_citations"] == []
+
+    assert result["citation_coverage"]["citation_coverage"] == 1.0
+
+    assert result["claim_coverage"]["claim_coverage"] == 1.0
+
+    assert result["abstention"]["abstention_correct"] is True
+
+
+def test_evaluate_answer_incomplete():
+    answer = "Refunds within 30 days [refund_policy.txt:0]."
+
+    retrieved_records = [
+        {
+            "source": "refund_policy.txt",
+            "chunk_id": 0,
+            "text": "Refunds within 30 days."
+        },
+        {
+            "source": "refund_policy.txt",
+            "chunk_id": 1,
+            "text": "A valid receipt is required."
+        }
+    ]
+
+    expected_citations = [
+        "[refund_policy.txt:0]",
+        "[refund_policy.txt:1]"
+    ]
+
+    expected_claims = ["30 days", "receipt"]
+
+    expected_abstention = False
+
+    result = evaluate_answer(
+        answer,
+        retrieved_records,
+        expected_citations,
+        expected_claims,
+        expected_abstention
+    )
+
+    assert result["citation_validation"]["invalid_citations"] == []
+
+    assert result["citation_coverage"]["citation_coverage"] == 0.5
+
+    assert result["claim_coverage"]["claim_coverage"] == 0.5
+
+    assert result["abstention"]["abstention_correct"] is True
+
+
+def test_evaluate_answer_correct_abstention():
+    answer = "I don't know."
+
+    retrieved_records = []
+
+    expected_citations = []
+
+    expected_claims = []
+
+    expected_abstention = True
+
+    result = evaluate_answer(
+        answer,
+        retrieved_records,
+        expected_citations,
+        expected_claims,
+        expected_abstention
+    )
+
+    assert result["citation_validation"]["valid_citations"] == []
+
+    assert result["citation_validation"]["invalid_citations"] == []
+
+    assert result["citation_coverage"]["citation_coverage"] is None
+
+    assert result["claim_coverage"]["claim_coverage"] is None
+
+    assert result["abstention"]["abstention_correct"] is True
+
+
+def test_evaluate_answer_unsupported():
+    answer = "International delivery costs £15 [refund_policy.txt:99]."
+
+    retrieved_records = [
+        {
+            "source": "refund_policy.txt",
+            "chunk_id": 0,
+            "text": "Refunds within 30 days."
+        }
+    ]
+
+    expected_citations = []
+    expected_claims = []
+    expected_abstention = True
+
+    result = evaluate_answer(
+        answer,
+        retrieved_records,
+        expected_citations,
+        expected_claims,
+        expected_abstention
+    )
+
+    assert result["citation_validation"]["valid_citations"] == []
+
+    assert result["citation_validation"]["invalid_citations"] == ["[refund_policy.txt:99]"]
+
+    assert result["citation_coverage"]["citation_coverage"] is None
+
+    assert result["claim_coverage"]["claim_coverage"] is None
+
+    assert result["abstention"]["actual_abstention"] is False
+
+    assert result["abstention"]["abstention_correct"] is False
