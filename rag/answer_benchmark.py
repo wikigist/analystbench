@@ -16,3 +16,16 @@ def evaluate_answer_case(case, answer):
         "answer": answer,
         "evaluation": evaluation
     }
+
+
+def evaluate_answer_batch(cases, answers_by_case_id):
+
+    results = []
+
+    for case in cases:
+        case_id = case["case_id"]
+        answer = answers_by_case_id[case_id]
+        evaluation = evaluate_answer_case(case, answer)
+        results.append(evaluation)
+
+    return results
