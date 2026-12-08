@@ -18,7 +18,24 @@ def evaluate_answer_case(case, answer):
     }
 
 
+def validate_unique_case_ids(cases):
+
+    case_ids = []
+
+    for case in cases:
+        case_id = case["case_id"]
+        case_ids.append(case_id)
+
+    unique_ids = set(case_ids)
+
+    if len(unique_ids) < len(case_ids):
+        raise ValueError("Duplicate case identifiers detected")
+
+
+
 def evaluate_answer_batch(cases, answers_by_case_id):
+
+    validate_unique_case_ids(cases)
 
     results = []
 
