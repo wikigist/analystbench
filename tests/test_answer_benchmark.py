@@ -1,6 +1,7 @@
 from rag.answer_benchmark import evaluate_answer_case
 from rag.answer_benchmark import evaluate_answer_batch
 import pytest
+from rag.answer_benchmark import load_answer_cases
 
 
 def test_evaluate_answer_case_supported():
@@ -172,3 +173,26 @@ def test_evaluate_answer_batch_duplicate_ids():
               match="Duplicate case identifiers detected"
               ):
               evaluate_answer_batch(cases, answers_by_case_id)
+
+
+def test_evaluate_batch_from_json():
+    cases = load_answer_cases(
+        "benchmarks/rag_answer_cases.json"
+    )
+
+    answers = {
+        "answer_001": (
+            "Refunds within 30 days. "
+            "[refund_policy.txt:0] "
+            "A valid receipt is required. "
+            "[refund_policy.txt:1]"
+        ),
+        "answer_002": "I don't know.",
+        "answer_003": "I don't know."
+    }
+
+    results = evaluate_answer_batch(cases, answers)
+
+    assert len(results) == 3
+    assert results[0]["case_id"] == "answer_001"
+    assert results[2]["case_id"] == "answer_003"

@@ -1,4 +1,5 @@
 from rag.answer_eval import evaluate_answer
+import json
 
 
 def evaluate_answer_case(case, answer):
@@ -46,3 +47,10 @@ def evaluate_answer_batch(cases, answers_by_case_id):
         results.append(evaluation)
 
     return results
+
+
+def load_answer_cases(file_path):
+    with open(file_path, "r", encoding="utf-8") as file:
+        cases = json.load(file)
+
+    return cases
