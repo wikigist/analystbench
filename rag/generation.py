@@ -1,11 +1,11 @@
 from dotenv import load_dotenv
 from openai import OpenAI
-
+from langsmith.wrappers import wrap_openai
 
 def generate_text(prompt, model="gpt-5.4-mini"):
     load_dotenv()
 
-    client = OpenAI()
+    client = wrap_openai(OpenAI())
 
     response = client.responses.create(
         model=model,

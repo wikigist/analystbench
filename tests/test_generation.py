@@ -4,7 +4,13 @@ from rag.generation import generate_text
 
 
 def test_generate_text_returns_stripped_response():
-    with patch("rag.generation.OpenAI") as mock_openai:
+    with (
+        patch("rag.generation.OpenAI") as mock_openai,
+        patch(
+            "rag.generation.wrap_openai",
+            side_effect=lambda client: client
+        )
+    ):
 
         mock_client = mock_openai.return_value
 
@@ -19,7 +25,14 @@ def test_generate_text_returns_stripped_response():
 
 
 def test_generate_text_passes_correct_api_arguments():
-    with patch("rag.generation.OpenAI") as mock_openai:
+    with (
+        patch("rag.generation.OpenAI") as mock_openai,
+        patch(
+            "rag.generation.wrap_openai",
+            side_effect=lambda client: client
+        )
+    ):
+
         mock_client = mock_openai.return_value
 
         mock_response = Mock()
